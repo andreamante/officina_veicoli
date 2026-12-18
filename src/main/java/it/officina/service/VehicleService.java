@@ -94,23 +94,28 @@ public class VehicleService {
 
     @Transactional
     public List<Vehicle> findCurrentlyPresentVehicles() {
-        return uniqueVehicles(visits.list(
-                "enteredAt <= ?1 AND (withdrawnAt IS NULL OR withdrawnAt > ?1)",
-                OffsetDateTime.now(ROME)));
+        return uniqueVehicles(findVisitsPresentNow());
+    }
+
+    @Transactional
+    public List<WorkshopVisit> findVisitsPresentNow() {
+        return visits.findPresentAt(OffsetDateTime.now(ROME));
     }
 
     @Transactional
     public List<Vehicle> findVehiclesPresentOn(LocalDate date) {
+        return uniqueVehicles(findVisitsPresentOn(date));
+    }
+
+    @Transactional
+    public List<WorkshopVisit> findVisitsPresentOn(LocalDate date) {
         if (date == null) {
             throw new InvalidVehicleException("La data richiesta è obbligatoria.");
         }
 
         OffsetDateTime dayStart = date.atStartOfDay(ROME).toOffsetDateTime();
         OffsetDateTime nextDayStart = date.plusDays(1).atStartOfDay(ROME).toOffsetDateTime();
-        return uniqueVehicles(visits.list(
-                "enteredAt < ?1 AND (withdrawnAt IS NULL OR withdrawnAt > ?2)",
-                nextDayStart,
-                dayStart));
+        return visits.findPresentDuring(dayStart, nextDayStart);
     }
 
     @Transactional

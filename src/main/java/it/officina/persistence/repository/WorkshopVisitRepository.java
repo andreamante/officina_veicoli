@@ -4,11 +4,25 @@ import io.quarkus.hibernate.orm.panache.PanacheRepository;
 import it.officina.persistence.entity.WorkshopVisit;
 import jakarta.enterprise.context.ApplicationScoped;
 
+import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
 
 @ApplicationScoped
 public class WorkshopVisitRepository implements PanacheRepository<WorkshopVisit> {
+    public List<WorkshopVisit> findPresentAt(OffsetDateTime instant) {
+        return list(
+                "enteredAt <= ?1 AND (withdrawnAt IS NULL OR withdrawnAt > ?1) ORDER BY enteredAt",
+                instant);
+    }
+
+    public List<WorkshopVisit> findPresentDuring(OffsetDateTime dayStart, OffsetDateTime nextDayStart) {
+        return list(
+                "enteredAt < ?1 AND (withdrawnAt IS NULL OR withdrawnAt > ?2) ORDER BY enteredAt",
+                nextDayStart,
+                dayStart);
+    }
+
     public List<WorkshopVisit> findHistoryByVehicleId(Long vehicleId) {
         return list("vehicle.id = ?1 ORDER BY enteredAt DESC", vehicleId);
     }
