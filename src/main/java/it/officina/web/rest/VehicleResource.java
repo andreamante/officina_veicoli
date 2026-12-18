@@ -24,6 +24,8 @@ import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import org.eclipse.microprofile.openapi.annotations.Operation;
+import org.eclipse.microprofile.openapi.annotations.enums.SecuritySchemeType;
+import org.eclipse.microprofile.openapi.annotations.security.SecurityScheme;
 
 import java.net.URI;
 import java.time.LocalDate;
@@ -34,6 +36,7 @@ import java.util.List;
 @Path("/api/vehicles")
 @DenyAll
 @Produces(MediaType.APPLICATION_JSON)
+@SecurityScheme(securitySchemeName = "SecurityScheme", type = SecuritySchemeType.HTTP, scheme = "basic")
 public class VehicleResource {
     private static final ZoneId ROME = ZoneId.of("Europe/Rome");
 
