@@ -57,7 +57,7 @@ public class WorkshopVisitService {
             throw new VisitNotFoundException(null);
         }
 
-        WorkshopVisit visit = visits.findByIdOptional(visitId)
+        WorkshopVisit visit = visits.findByIdWithVehicleAndOwner(visitId)
                 .orElseThrow(() -> new VisitNotFoundException(visitId));
         VisitStatus newStatus = parseStatus(requestedStatus);
         validateTransition(visit.status, newStatus);

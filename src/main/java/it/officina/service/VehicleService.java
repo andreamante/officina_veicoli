@@ -83,13 +83,13 @@ public class VehicleService {
     @Transactional
     public Vehicle findVehicleByPlate(String plate) {
         String normalizedPlate = normalizePlate(plate);
-        return vehicles.findByPlate(normalizedPlate)
+        return vehicles.findByPlateWithOwner(normalizedPlate)
                 .orElseThrow(() -> new VehicleNotFoundException(normalizedPlate));
     }
 
     @Transactional
     public List<Vehicle> findAllVehicles() {
-        return vehicles.list("ORDER BY plate");
+        return vehicles.listWithOwner();
     }
 
     @Transactional

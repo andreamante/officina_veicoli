@@ -32,6 +32,15 @@ public class WorkshopVisitRepository implements PanacheRepository<WorkshopVisit>
                 .firstResultOptional();
     }
 
+    public Optional<WorkshopVisit> findByIdWithVehicleAndOwner(Long visitId) {
+        return find(
+                "select visit from WorkshopVisit visit "
+                        + "join fetch visit.vehicle vehicle "
+                        + "join fetch vehicle.owner "
+                        + "where visit.id = ?1",
+                visitId).firstResultOptional();
+    }
+
     public boolean hasOpenVisitByVehicleId(Long vehicleId) {
         return count("vehicle.id = ?1 AND withdrawnAt IS NULL", vehicleId) > 0;
     }
