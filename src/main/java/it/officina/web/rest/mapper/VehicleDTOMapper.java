@@ -12,7 +12,11 @@ import it.officina.web.rest.model.VisitListResponse;
 import jakarta.enterprise.context.ApplicationScoped;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 @ApplicationScoped
 public class VehicleDTOMapper {
@@ -41,6 +45,7 @@ public class VehicleDTOMapper {
         dto.setMake(vehicle.make);
         dto.setModel(vehicle.model);
         dto.setOwner(mapToDto(vehicle.owner));
+        dto.setVisits(List.of());
         return dto;
     }
 
@@ -81,6 +86,31 @@ public class VehicleDTOMapper {
 
     public VehicleListResponse toVehicleListResponse(List<Vehicle> vehicles) {
         return new VehicleListResponse(mapVehiclesToDto(vehicles));
+    }
+
+    public VehicleListResponse toVehiclePresenceListResponse(List<WorkshopVisit> visits) {
+        Map<Long, VehicleDto> vehiclesById = new LinkedHashMap<>();
+        if (visits != null) {
+            for (WorkshopVisit visit : visits) {
+                if (visit == null || visit.vehicle == null) {
+                    continue;
+                }
+
+                VehicleDto vehicleDto = vehiclesById.computeIfAbsent(
+                        visit.vehicle.id,
+                        ignored -> {
+                            VehicleDto dto = mapToDto(visit.vehicle);
+                            dto.setVisits(new ArrayList<>());
+                            return dto;
+                        });
+                vehicleDto.getVisits().add(mapToDto(visit));
+            }
+        }
+
+        List<VehicleDto> vehicles = vehiclesById.values().stream()
+                .sorted(Comparator.comparing(VehicleDto::getPlate))
+                .toList();
+        return new VehicleListResponse(vehicles);
     }
 
     public VisitListResponse toVisitListResponse(List<WorkshopVisit> visits) {
