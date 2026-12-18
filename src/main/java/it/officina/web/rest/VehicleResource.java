@@ -4,11 +4,13 @@ import it.officina.persistence.entity.Owner;
 import it.officina.persistence.entity.Vehicle;
 import it.officina.service.VehicleService;
 import it.officina.web.rest.mapper.VehicleDTOMapper;
+import it.officina.web.rest.model.PresenceCountResponse;
 import it.officina.web.rest.model.VehicleDto;
 import it.officina.web.rest.model.VehicleListResponse;
 import it.officina.web.rest.model.VehicleRequest;
-import jakarta.annotation.security.DenyAll;
 import jakarta.annotation.security.PermitAll;
+import jakarta.transaction.Transactional;
+import jakarta.annotation.security.DenyAll;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.Consumes;
@@ -18,17 +20,23 @@ import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import org.eclipse.microprofile.openapi.annotations.Operation;
 
 import java.net.URI;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.format.DateTimeParseException;
 import java.util.List;
 
 @Path("/api/vehicles")
 @DenyAll
 @Produces(MediaType.APPLICATION_JSON)
 public class VehicleResource {
+    private static final ZoneId ROME = ZoneId.of("Europe/Rome");
+
     private final VehicleService vehicleService;
     private final VehicleDTOMapper vehicleMapper;
 
@@ -84,6 +92,44 @@ public class VehicleResource {
     public VehicleDto findByPlate(@PathParam("plate") String plate) {
         Vehicle vehicle = vehicleService.findVehicleByPlate(plate);
         return vehicleMapper.mapToDto(vehicle);
+    }
+
+    @GET
+    @Path("/present")
+    @PermitAll
+    @Transactional
+    @Operation(summary = "Elenca i veicoli presenti ora o in una data specifica")
+    public VehicleListResponse findPresent(@QueryParam("date") String date) {
+        return vehicleMapper.toVehiclePresenceListResponse(
+                date == null
+                        ? vehicleService.findVisitsPresentNow()
+                        : vehicleService.findVisitsPresentOn(parseDate(date)));
+    }
+
+    @GET
+    @Path("/present/count")
+    @PermitAll
+    @Transactional
+    @Operation(summary = "Conta i veicoli presenti ora o in una data specifica")
+    public PresenceCountResponse countPresent(@QueryParam("date") String date) {
+        if (date == null) {
+            LocalDate today = LocalDate.now(ROME);
+            return vehicleMapper.toPresenceCountResponse(
+                    today, vehicleService.findCurrentlyPresentVehicles().size());
+        }
+
+        LocalDate requestedDate = parseDate(date);
+        return vehicleMapper.toPresenceCountResponse(
+                requestedDate, vehicleService.countVehiclesPresentOn(requestedDate));
+    }
+
+    private LocalDate parseDate(String date) {
+        try {
+            return LocalDate.parse(date);
+        } catch (DateTimeParseException exception) {
+            throw new VehicleService.InvalidVehicleException(
+                    "La data deve essere nel formato ISO YYYY-MM-DD.");
+        }
     }
 
     private Owner toOwner(VehicleRequest request) {
