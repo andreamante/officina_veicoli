@@ -22,6 +22,7 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import org.eclipse.microprofile.openapi.annotations.Operation;
+import org.eclipse.microprofile.openapi.annotations.security.SecurityRequirement;
 
 import java.net.URI;
 
@@ -41,6 +42,7 @@ public class WorkshopVisitResource {
     @POST
     @Path("/vehicles/{plate}/visits")
     @RolesAllowed({"user", "moderator"})
+    @SecurityRequirement(name = "SecurityScheme")
     @Transactional
     @Operation(summary = "Registra un nuovo ingresso del veicolo in officina")
     public Response registerVisit(
@@ -57,6 +59,7 @@ public class WorkshopVisitResource {
     @PUT
     @Path("/visits/{id}")
     @RolesAllowed({"user", "moderator"})
+    @SecurityRequirement(name = "SecurityScheme")
     @Transactional
     @Operation(summary = "Aggiorna lo stato e le date di una visita")
     public VisitDto updateVisit(

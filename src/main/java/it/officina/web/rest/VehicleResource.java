@@ -25,6 +25,7 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.enums.SecuritySchemeType;
+import org.eclipse.microprofile.openapi.annotations.security.SecurityRequirement;
 import org.eclipse.microprofile.openapi.annotations.security.SecurityScheme;
 
 import java.net.URI;
@@ -51,6 +52,7 @@ public class VehicleResource {
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
     @RolesAllowed({"user", "moderator"})
+    @SecurityRequirement(name = "SecurityScheme")
     @Operation(summary = "Crea un veicolo con i dati del proprietario")
     public Response create(@Valid VehicleRequest request) {
         Vehicle vehicle = vehicleService.createVehicle(
@@ -69,6 +71,7 @@ public class VehicleResource {
     @Path("/{plate}")
     @Consumes(MediaType.APPLICATION_JSON)
     @RolesAllowed({"user", "moderator"})
+    @SecurityRequirement(name = "SecurityScheme")
     @Operation(summary = "Aggiorna i dati del veicolo e del proprietario")
     public VehicleDto update(@PathParam("plate") String plate, @Valid VehicleRequest request) {
         Vehicle vehicle = vehicleService.updateVehicle(
